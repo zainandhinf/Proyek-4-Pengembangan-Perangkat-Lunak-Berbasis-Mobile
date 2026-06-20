@@ -12,8 +12,10 @@
 /// - Tidak mengandung UI
 /// - Tidak menangani koneksi secara langsung (delegasi ke MongoService)
 
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mongo_dart/mongo_dart.dart' show ObjectId;
 import 'package:logbook_app_031/features/logbook/models/log_model.dart';
 import 'package:logbook_app_031/services/mongo_service.dart';
@@ -28,9 +30,28 @@ class LogController {
   /// State hasil filter (search)
   final ValueNotifier<List<LogModel>> filteredLogs = ValueNotifier([]);
 
+  static const String _storageKey = 'user_logs_data';
+
   /// Akses ke database lokal (Hive)
   /// Box sudah dibuka di main.dart
   final Box<LogModel> _myBox = Hive.box<LogModel>('offline_logs');
+
+  Future<void> saveToDisk() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // Serialization: Object -> Map -> JSON String
+      final String encodedData = jsonEncode(
+        logsNotifier.value.map((log) => log.toMap()).toList(),
+      );
+      await prefs.setString(_storageKey, encodedData);
+
+      await LogHelper.writeLog(
+        "DISK: Backup JSON berhasil disimpan ke SharedPreferences",
+      );
+    } catch (e) {
+      await LogHelper.writeLog("DISK ERROR: Gagal saveToDisk - $e", level: 1);
+    }
+  }
 
   /// Mengambil data log berdasarkan teamId
   ///

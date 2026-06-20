@@ -9,8 +9,14 @@ class CounterController {
   int get step => _step;
   List<String> get log => List.unmodifiable(_log);
 
+  // void setStep(int step) {
+  //   _step = step;
+  // }
+
   void setStep(int step) {
-    _step = step;
+    if (step > 0) {
+      _step = step;
+    }
   }
 
   void increment(String username) {
@@ -19,10 +25,22 @@ class CounterController {
     saveLastValue(_counter, username);
   }
 
+  // void decrement(String username) {
+  //   _counter -= _step;
+  //   _addLog("Decremented by $_step", username);
+  //   saveLastValue(_counter, username);
+  // }
+
   void decrement(String username) {
-    _counter -= _step;
-    _addLog("Decremented by $_step", username);
-    saveLastValue(_counter, username);
+    if (_counter - _step >= 0) {
+      _counter -= _step;
+      _addLog("Decremented by $_step", username);
+      saveLastValue(_counter, username);
+    } else {
+      _counter = 0;
+      _addLog("Attempted decrement below 0, set to 0", username);
+      saveLastValue(_counter, username);
+    }
   }
 
   void reset(String username) {

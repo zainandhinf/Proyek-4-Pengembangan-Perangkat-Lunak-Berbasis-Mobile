@@ -2,10 +2,11 @@
 ///
 /// File ini bertanggung jawab untuk:
 /// 1. Inisialisasi environment (.env) → keamanan kredensial (Modul 4)
-/// 2. Setup database lokal (Hive) → Offline-First (Modul 5)
-/// 3. Registrasi adapter → agar Hive mengenali LogModel
-/// 4. Menjalankan SyncService → sinkronisasi otomatis ke Cloud
-/// 5. Menjalankan root widget (MyApp)
+/// 2. Verifikasi & Akses Hardware Kamera → Dasar Vision (Modul 6)
+/// 3. Setup database lokal (Hive) → Offline-First (Modul 5)
+/// 4. Registrasi adapter → agar Hive mengenali LogModel
+/// 5. Menjalankan SyncService → sinkronisasi otomatis ke Cloud
+/// 6. Menjalankan root widget (MyApp)
 ///
 /// Sesuai prinsip SRP:
 /// - File ini hanya menangani konfigurasi awal sistem (bootstrap)
@@ -17,6 +18,9 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logbook_app_031/features/onboarding/onboarding_view.dart';
 import 'features/logbook/models/log_model.dart';
 import 'package:logbook_app_031/services/sync_service.dart';
+import 'package:camera/camera.dart';
+
+List<CameraDescription> cameras = []; // Variabel global untuk menyimpan daftar kamera
 
 void main() async {
   /// Wajib untuk menjalankan proses async sebelum runApp
@@ -26,6 +30,15 @@ void main() async {
     /// Memuat environment variable (.env)
     /// Digunakan untuk menyimpan kredensial sensitif (MongoDB, API Key)
     await dotenv.load(fileName: ".env");
+
+    /// VERIFIKASI KETERSEDIAAN KAMERA (MODUL 6)
+    /// Mengambil daftar kamera sebelum UI dirender
+    try {
+      cameras = await availableCameras();
+      debugPrint('Berhasil: ${cameras.length} kamera terdeteksi di perangkat.');
+    } on CameraException catch (e) {
+      debugPrint('Camera Error: ${e.code}\nError Message: ${e.description}');
+    }
 
     /// Inisialisasi Hive (Local Database)
     await Hive.initFlutter();

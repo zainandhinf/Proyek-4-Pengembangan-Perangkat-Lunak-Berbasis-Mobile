@@ -30,6 +30,7 @@ import 'package:logbook_app_031/helpers/log_helper.dart';
 import 'package:logbook_app_031/services/access_control_service.dart';
 import 'package:logbook_app_031/features/logbook/log_editor_page.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:logbook_app_031/features/vision/vision_view.dart';
 
 class LogView extends StatefulWidget {
   /// Data user yang sedang login
@@ -518,10 +519,39 @@ class _LogViewState extends State<LogView> {
         ),
       ),
 
-      /// FLOATING ACTION BUTTON
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _goToEditor(),
-        child: const Icon(Icons.add),
+      /// =========================
+      /// FLOATING ACTION BUTTONS
+      /// =========================
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          /// TOMBOL VISION (KAMERA)
+          FloatingActionButton(
+            heroTag: "btn_vision", // Mencegah bentrok animasi
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const VisionView()),
+              );
+            },
+            backgroundColor: Colors.blueGrey,
+            foregroundColor: Colors.white,
+            tooltip: "Buka Pemindai Kerusakan Jalan",
+            child: const Icon(Icons.camera_alt),
+          ),
+          
+          const SizedBox(height: 16), // Jarak antar tombol
+          
+          /// TOMBOL TAMBAH CATATAN (EDITOR)
+          FloatingActionButton(
+            heroTag: "btn_add_log", // Mencegah bentrok animasi
+            onPressed: () => _goToEditor(),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+            tooltip: "Buat Catatan Baru",
+            child: const Icon(Icons.add),
+          ),
+        ],
       ),
     );
   }
